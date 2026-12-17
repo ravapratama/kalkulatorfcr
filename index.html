@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kalkulator Pakan & FCR Tambak (Smart Feeding)</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Tailwind Config for Marine Theme -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        marine: {
+                            50: '#f0fdfa',
+                            100: '#ccfbf1',
+                            200: '#99f6e4',
+                            500: '#14b8a6',
+                            600: '#0d9488',
+                            700: '#0f766e',
+                            800: '#115e59',
+                            900: '#134e4a',
+                        },
+                        ocean: {
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom Scrollbar & Smooth Transitions */
+        body {
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        .tab-active {
+            background-color: #ffffff;
+            color: #0f766e;
+            box-shadow: 0 2px 8px rgba(15, 118, 110, 0.12);
+        }
+        .tab-inactive {
+            color: rgba(255, 255, 255, 0.85);
+        }
+        .tab-inactive:hover {
+            background-color: rgba(255, 255, 255, 0.12);
+            color: #ffffff;
+        }
+        /* Hide number input arrows for cleaner look */
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-200 selection:text-teal-900">
+
+    <!-- Header & Navigation Tabs -->
+    <header class="bg-gradient-to-br from-ocean-900 via-ocean-800 to-marine-700 text-white shadow-lg sticky top-0 z-30">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 pt-5 pb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <!-- Logo & Title -->
+                <div class="flex items-center gap-3.5">
+                    <div class="w-12 h-12 rounded-2xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shadow-inner shrink-0">
+                        <!-- Fish / Aquaculture Inline SVG Icon -->
+                        <svg class="w-7 h-7 text-teal-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M6.5 12c.94-3.46 4.94-6 8.5-6 3.56 0 6.06 2.54 7 6-.94 3.47-3.44 6-7 6s-7.56-2.53-8.5-6Z"/>
+                            <path d="M18 12v.5"/>
+                            <path d="M16 17.93a9.77 9.77 0 0 1 0-11.86"/>
+                            <path d="M7 10.67C7 8 5.58 5.97 2.73 5.5c-1 1.5-1 5 .23 6.5-1.24 1.5-1.24 5-.23 6.5C5.58 18.03 7 16 7 13.33"/>
+                            <path d="M10.46 7.26C10.2 5.88 9.17 4.24 8 3h5.8a2 2 0 0 1 1.98 1.67l.23 1.4"/>
+                            <path d="m16.01 17.93-.23 1.4A2 2 0 0 1 13.8 21H9.5a5.96 5.96 0 0 0 1.49-3.98"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-lg sm:text-2xl font-extrabold tracking-tight leading-tight">
+                            Kalkulator Pakan & FCR Tambak
+                        </h1>
+                        <p class="text-xs sm:text-sm text-teal-100/90 font-medium mt-0.5">
+                            Smart Feeding • Manajemen Pakan & Evaluasi Panen
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Tabs -->
+            <nav class="mt-5 flex p-1 bg-black/20 backdrop-blur-sm rounded-xl gap-1 overflow-x-auto" aria-label="Navigasi Utama">
+                <button type="button" id="tabBtn-pakan" onclick="switchTab('pakan')"
+                    class="flex-1 min-w-[130px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 tab-active">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+                    </svg>
+                    <span>Pakan Harian</span>
+                </button>
+                <button type="button" id="tabBtn-fcr" onclick="switchTab('fcr')"
+                    class="flex-1 min-w-[130px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 tab-inactive">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+                    </svg>
+                    <span>FCR & SR Panen</span>
+                </button>
+                <button type="button" id="tabBtn-riwayat" onclick="switchTab('riwayat')"
+                    class="flex-1 min-w-[110px] flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs sm:text-sm font-semibold transition-all duration-200 tab-inactive">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>
+                    </svg>
+                    <span>Riwayat</span>
+                    <span id="historyBadge" class="ml-0.5 inline-flex items-center justify-center px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-teal-500 text-white min-w-[20px]">0</span>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+        <!-- =================================================================== -->
+        <!-- TAB 1: KALKULATOR PAKAN HARIAN (SMART FEEDING)                      -->
+        <!-- =================================================================== -->
+        <section id="tabContent-pakan" class="animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Form Input -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Parameter Tebar & Pakan</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Masukkan data sampling terbaru untuk hitung dosis pakan otomatis.</p>
+                        </div>
+                        <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-marine-50 text-marine-700 border border-marine-200/60">
+                            Real-time
+                        </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Nama Kolam & Komoditas -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="pakanKolam" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Nama Kolam / Petak
+                                </label>
+                                <input type="text" id="pakanKolam" value="Petak A1" placeholder="Contoh: Petak A1"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                            </div>
+                            <div>
+                                <label for="pakanKomoditas" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Komoditas Budidaya
+                                </label>
+                                <select id="pakanKomoditas" onchange="onKomoditasChange()"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <option value="Bandeng" data-fr="3.5">Bandeng</option>
+                                    <option value="Udang Vaname" data-fr="4.5">Udang Vaname</option>
+                                    <option value="Lele" data-fr="4.0">Lele</option>
+                                    <option value="Nila" data-fr="3.0">Nila</option>
+                                    <option value="Gurame" data-fr="2.5">Gurame</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Saran FR Info Banner -->
+                        <div id="frSuggestionBox" class="flex items-start gap-2.5 p-3 rounded-xl bg-sky-50 border border-sky-200/70 text-xs text-sky-900">
+                            <svg class="w-4 h-4 text-sky-600 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>
+                            </svg>
+                            <p id="frSuggestionText">
+                                Saran Feeding Rate (FR) untuk <strong>Bandeng</strong> umumnya berkisar <strong>3% – 5%</strong> dari biomassa per hari. Nilai FR tetap bisa Anda sesuaikan manual.
+                            </p>
+                        </div>
+
+                        <!-- Jumlah Ikan & ABW -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="pakanJumlah" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Jumlah Ikan / Populasi (ekor)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="pakanJumlah" value="5000" min="0" step="100" oninput="hitungPakan()"
+                                        class="w-full pl-3.5 pr-14 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">ekor</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="pakanABW" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Berat Rata-rata / ABW (gram)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="pakanABW" value="50" min="0" step="0.5" oninput="hitungPakan()"
+                                        class="w-full pl-3.5 pr-14 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">gram</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- FR & Frekuensi -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="pakanFR" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Feeding Rate / FR (%)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="pakanFR" value="3.5" min="0" max="30" step="0.1" oninput="hitungPakan()"
+                                        class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">%</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="pakanFrekuensi" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Frekuensi Pakan per Hari
+                                </label>
+                                <select id="pakanFrekuensi" onchange="hitungPakan()"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <option value="2">2 kali / hari (Pagi & Sore)</option>
+                                    <option value="3" selected>3 kali / hari (Pagi, Siang, Sore)</option>
+                                    <option value="4">4 kali / hari</option>
+                                    <option value="5">5 kali / hari (Intensif)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="pt-3 flex flex-wrap gap-3">
+                            <button type="button" onclick="simpanPakanKeRiwayat()"
+                                class="flex-1 min-w-[180px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-marine-600 to-ocean-700 hover:from-marine-700 hover:to-ocean-800 text-white text-sm font-semibold shadow-md shadow-marine-600/20 active:scale-[0.99] transition-all">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+                                </svg>
+                                Simpan ke Riwayat
+                            </button>
+                            <button type="button" onclick="resetPakanForm()"
+                                class="px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Cards -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- Main Highlight Card: Total Pakan Harian -->
+                    <div class="bg-gradient-to-br from-marine-700 via-marine-800 to-ocean-900 rounded-2xl p-6 text-white shadow-lg relative overflow-hidden">
+                        <div class="absolute -right-6 -top-6 w-28 h-28 rounded-full bg-white/10 blur-xl"></div>
+                        <p class="text-xs font-semibold uppercase tracking-wider text-teal-200 mb-1">
+                            Total Pakan Harian
+                        </p>
+                        <div class="flex items-baseline gap-2 mt-1">
+                            <span id="outPakanHarianKg" class="text-4xl font-extrabold tracking-tight">8,75</span>
+                            <span class="text-lg font-semibold text-teal-100">kg / hari</span>
+                        </div>
+                        <div class="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 text-xs font-medium text-teal-50">
+                            <span>Setara dengan</span>
+                            <strong id="outPakanHarianGram">8.750 gram</strong>
+                        </div>
+                    </div>
+
+                    <!-- Secondary Cards Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-4">
+                        <!-- Pakan per Sekali Tebar -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between gap-4">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                                    Pakan per Sekali Tebar
+                                </p>
+                                <div class="flex items-baseline gap-1.5 mt-1.5">
+                                    <span id="outPakanPerTebarKg" class="text-2xl font-extrabold text-ocean-800">2,92</span>
+                                    <span class="text-sm font-semibold text-slate-500">kg</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    atau <strong id="outPakanPerTebarGram" class="text-slate-700">2.917 gram</strong> (<span id="outLabelFrek">3x sehari</span>)
+                                </p>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <!-- Estimasi Biomassa -->
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm flex items-start justify-between gap-4">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wide">
+                                    Estimasi Biomassa Kolam
+                                </p>
+                                <div class="flex items-baseline gap-1.5 mt-1.5">
+                                    <span id="outBiomassaKg" class="text-2xl font-extrabold text-marine-700">250,00</span>
+                                    <span class="text-sm font-semibold text-slate-500">kg</span>
+                                </div>
+                                <p class="text-xs text-slate-500 mt-1">
+                                    Rumus: Jumlah × ABW ÷ 1.000
+                                </p>
+                            </div>
+                            <div class="w-11 h-11 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center shrink-0">
+                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 3v17"/><path d="m5 10 7-7 7 7"/><rect width="18" height="4" x="3" y="17" rx="1"/>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mini Tip Box -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 text-xs text-slate-600 leading-relaxed">
+                        <strong class="text-slate-800">Tips Lapangan:</strong> Jika kondisi cuaca mendung, hujan lebat, atau nafsu makan ikan turun, kurangi dosis pakan sekitar <strong>10–30%</strong> untuk menjaga kualitas air agar tidak cepat kotor.
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 2: KALKULATOR FCR & SR (EVALUASI PANEN)                         -->
+        <!-- =================================================================== -->
+        <section id="tabContent-fcr" class="hidden animate-fade-in">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+                <!-- Form Input FCR & SR -->
+                <div class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200/80 p-5 sm:p-6">
+                    <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
+                        <div>
+                            <h2 class="text-lg font-bold text-slate-800">Data Evaluasi Panen</h2>
+                            <p class="text-xs text-slate-500 mt-0.5">Hitung tingkat kelangsungan hidup (SR) dan efisiensi pakan (FCR).</p>
+                        </div>
+                        <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold bg-ocean-600/10 text-ocean-700 border border-ocean-600/20">
+                            Pasca Panen
+                        </span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="fcrKolam" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Nama Kolam / Petak
+                                </label>
+                                <input type="text" id="fcrKolam" value="Petak A1" placeholder="Contoh: Petak A1"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                            </div>
+                            <div>
+                                <label for="fcrKomoditas" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Komoditas
+                                </label>
+                                <select id="fcrKomoditas"
+                                    class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <option value="Bandeng">Bandeng</option>
+                                    <option value="Udang Vaname">Udang Vaname</option>
+                                    <option value="Lele">Lele</option>
+                                    <option value="Nila">Nila</option>
+                                    <option value="Gurame">Gurame</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="fcrTebar" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Jumlah Tebar Awal (ekor)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="fcrTebar" value="10000" min="0" step="100" oninput="hitungFCR()"
+                                        class="w-full pl-3.5 pr-14 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">ekor</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="fcrPanenEkor" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Jumlah Panen (ekor)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="fcrPanenEkor" value="8500" min="0" step="100" oninput="hitungFCR()"
+                                        class="w-full pl-3.5 pr-14 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">ekor</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="fcrBobotPanen" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Total Bobot Panen (kg)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="fcrBobotPanen" value="1200" min="0" step="10" oninput="hitungFCR()"
+                                        class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">kg</span>
+                                </div>
+                            </div>
+                            <div>
+                                <label for="fcrTotalPakan" class="block text-xs font-semibold text-slate-700 mb-1.5">
+                                    Total Pakan Dihabiskan (kg)
+                                </label>
+                                <div class="relative">
+                                    <input type="number" id="fcrTotalPakan" value="1500" min="0" step="10" oninput="hitungFCR()"
+                                        class="w-full pl-3.5 pr-12 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-marine-500/30 focus:border-marine-600 transition">
+                                    <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-medium text-slate-400">kg</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="pt-3 flex flex-wrap gap-3">
+                            <button type="button" onclick="simpanFCRKeRiwayat()"
+                                class="flex-1 min-w-[200px] inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-ocean-700 to-marine-600 hover:from-ocean-800 hover:to-marine-700 text-white text-sm font-semibold shadow-md shadow-ocean-700/20 active:scale-[0.99] transition-all">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+                                </svg>
+                                Simpan Evaluasi ke Riwayat
+                            </button>
+                            <button type="button" onclick="resetFCRForm()"
+                                class="px-4 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold transition">
+                                Reset
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Cards FCR & SR -->
+                <div class="lg:col-span-5 space-y-4">
+                    <!-- FCR Card -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Feed Conversion Ratio (FCR)
+                                </p>
+                                <div class="flex items-baseline gap-2 mt-2">
+                                    <span id="outFCR" class="text-4xl font-extrabold text-slate-900">1,25</span>
+                                </div>
+                            </div>
+                            <span id="badgeFCR" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                Sangat Efisien
+                            </span>
+                        </div>
+                        <p id="descFCR" class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Setiap <strong>1,25 kg</strong> pakan menghasilkan <strong>1 kg</strong> bobot ikan/udang. Performa konversi pakan sangat baik!
+                        </p>
+                    </div>
+
+                    <!-- SR Card -->
+                    <div class="bg-white rounded-2xl p-6 border border-slate-200/80 shadow-sm">
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    Survival Rate (SR)
+                                </p>
+                                <div class="flex items-baseline gap-1 mt-2">
+                                    <span id="outSR" class="text-4xl font-extrabold text-slate-900">85,0</span>
+                                    <span class="text-xl font-bold text-slate-500">%</span>
+                                </div>
+                            </div>
+                            <span id="badgeSR" class="px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">
+                                Baik
+                            </span>
+                        </div>
+                        <!-- Progress Bar -->
+                        <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden mt-4">
+                            <div id="barSR" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 85%;"></div>
+                        </div>
+                        <p id="descSR" class="text-xs text-slate-600 mt-3 leading-relaxed">
+                            Tingkat kematian (mortalitas) sekitar <strong>15,0%</strong> (<strong id="outMati">1.500</strong> ekor).
+                        </p>
+                    </div>
+
+                    <!-- Acuan Standar -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/70 text-xs text-slate-600 space-y-1.5">
+                        <p class="font-bold text-slate-800 mb-1">Acuan Umum Evaluasi:</p>
+                        <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 mr-1.5"></span><strong>FCR ≤ 1,3:</strong> Sangat Efisien &nbsp;|&nbsp; <strong>SR ≥ 80%:</strong> Baik</p>
+                        <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-amber-500 mr-1.5"></span><strong>FCR 1,31 – 1,6:</strong> Cukup Baik &nbsp;|&nbsp; <strong>SR 60–79%:</strong> Cukup</p>
+                        <p><span class="inline-block w-2.5 h-2.5 rounded-full bg-rose-500 mr-1.5"></span><strong>FCR &gt; 1,6:</strong> Perlu Evaluasi &nbsp;|&nbsp; <strong>SR &lt; 60%:</strong> Rendah</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- TAB 3: RIWAYAT                                                      -->
+        <!-- =================================================================== -->
+        <section id="tabContent-riwayat" class="hidden animate-fade-in">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                <!-- Header Toolbar -->
+                <div class="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-800">Riwayat Perhitungan & Evaluasi</h2>
+                        <p class="text-xs text-slate-500 mt-0.5">Data tersimpan otomatis di perangkat ini (browser lokal).</p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center gap-2">
+                        <!-- Filter Buttons -->
+                        <div class="inline-flex p-1 bg-slate-100 rounded-xl">
+                            <button type="button" onclick="setFilter('Semua')" id="filter-Semua"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-marine-700 shadow-sm transition">
+                                Semua
+                            </button>
+                            <button type="button" onclick="setFilter('Pakan')" id="filter-Pakan"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                                Pakan
+                            </button>
+                            <button type="button" onclick="setFilter('FCR')" id="filter-FCR"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                                FCR
+                            </button>
+                        </div>
+
+                        <!-- Export CSV -->
+                        <button type="button" onclick="exportCSV()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-marine-600 hover:bg-marine-700 text-white text-xs font-semibold shadow-sm transition">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/>
+                            </svg>
+                            Export CSV
+                        </button>
+
+                        <!-- Hapus Semua -->
+                        <button type="button" onclick="bukaModalHapusSemua()"
+                            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                            </svg>
+                            Hapus Semua
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Responsive Table -->
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                                <th class="py-3.5 px-4 sm:px-6 whitespace-nowrap">Waktu</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Jenis</th>
+                                <th class="py-3.5 px-4 whitespace-nowrap">Kolam / Komoditas</th>
+                                <th class="py-3.5 px-4">Ringkasan Hasil</th>
+                                <th class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody" class="divide-y divide-slate-100 text-sm">
+                            <!-- Rendered by JS -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Empty State -->
+                <div id="emptyHistoryState" class="hidden py-14 px-6 text-center">
+                    <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mb-3">
+                        <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/>
+                        </svg>
+                    </div>
+                    <p class="text-sm font-semibold text-slate-700">Belum ada data tersimpan</p>
+                    <p class="text-xs text-slate-500 mt-1">Simpan hasil perhitungan dari tab Pakan Harian atau FCR & SR untuk melihat riwayat di sini.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-auto border-t border-slate-200/70 bg-white/60 py-4 px-4 text-center text-xs text-slate-500">
+        Kalkulator Pakan & FCR Tambak (Smart Feeding) • Siap pakai offline di browser
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Custom Confirm Modal for Hapus Semua (NO native confirm/alert) -->
+    <div id="modalHapusSemua" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full p-6 animate-fade-in">
+            <div class="w-11 h-11 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center mb-4">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/>
+                </svg>
+            </div>
+            <h3 class="text-base font-bold text-slate-900">Hapus Semua Riwayat?</h3>
+            <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+                Seluruh data pakan dan evaluasi FCR yang tersimpan di perangkat ini akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.
+            </p>
+            <div class="mt-5 flex gap-2.5 justify-end">
+                <button type="button" onclick="tutupModalHapusSemua()"
+                    class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50 transition">
+                    Batal
+                </button>
+                <button type="button" onclick="konfirmasiHapusSemua()"
+                    class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold shadow-sm transition">
+                    Ya, Hapus Semua
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Application Logic -->
+    <script>
+        // Storage Key
+        const STORAGE_KEY = 'smart_feeding_tambak_history_v1';
+
+        // Komoditas FR Suggestions
+        const komoditasInfo = {
+            'Bandeng': { fr: 3.5, range: '3% – 5%' },
+            'Udang Vaname': { fr: 4.5, range: '3,5% – 6%' },
+            'Lele': { fr: 4.0, range: '3% – 5%' },
+            'Nila': { fr: 3.0, range: '2,5% – 4%' },
+            'Gurame': { fr: 2.5, range: '2% – 3%' }
+        };
+
+        let currentFilter = 'Semua';
+
+        // Format angka Indonesia
+        function formatAngka(num, decimals = 2) {
+            if (isNaN(num) || !isFinite(num)) return '0';
+            return num.toLocaleString('id-ID', {
+                minimumFractionDigits: decimals,
+                maximumFractionDigits: decimals
+            });
+        }
+
+        // Switch Tabs
+        function switchTab(tabName) {
+            const tabs = ['pakan', 'fcr', 'riwayat'];
+            tabs.forEach(t => {
+                const content = document.getElementById(`tabContent-${t}`);
+                const btn = document.getElementById(`tabBtn-${t}`);
+                if (t === tabName) {
+                    content.classList.remove('hidden');
+                    btn.classList.add('tab-active');
+                    btn.classList.remove('tab-inactive');
+                } else {
+                    content.classList.add('hidden');
+                    btn.classList.remove('tab-active');
+                    btn.classList.add('tab-inactive');
+                }
+            });
+
+            if (tabName === 'riwayat') {
+                renderRiwayat();
+            }
+        }
+
+        // Komoditas dropdown change handler
+        function onKomoditasChange() {
+            const komoditas = document.getElementById('pakanKomoditas').value;
+            const info = komoditasInfo[komoditas] || { fr: 3.5, range: '3% – 5%' };
+            document.getElementById('pakanFR').value = info.fr;
+            document.getElementById('frSuggestionText').innerHTML =
+                `Saran Feeding Rate (FR) untuk <strong>${komoditas}</strong> umumnya berkisar <strong>${info.range}</strong> dari biomassa per hari. Nilai FR tetap bisa Anda sesuaikan manual.`;
+            hitungPakan();
+        }
+
+        // Kalkulasi Tab 1: Pakan Harian
+        function hitungPakan() {
+            const jumlah = parseFloat(document.getElementById('pakanJumlah').value) || 0;
+            const abw = parseFloat(document.getElementById('pakanABW').value) || 0;
+            const fr = parseFloat(document.getElementById('pakanFR').value) || 0;
+            const frekuensi = parseInt(document.getElementById('pakanFrekuensi').value, 10) || 1;
+
+            const biomassaKg = (jumlah * abw) / 1000;
+            const pakanHarianKg = biomassaKg * (fr / 100);
+            const pakanHarianGram = pakanHarianKg * 1000;
+            const pakanPerTebarKg = pakanHarianKg / frekuensi;
+            const pakanPerTebarGram = pakanHarianGram / frekuensi;
+
+            document.getElementById('outBiomassaKg').textContent = formatAngka(biomassaKg, 2);
+            document.getElementById('outPakanHarianKg').textContent = formatAngka(pakanHarianKg, 2);
+            document.getElementById('outPakanHarianGram').textContent = `${formatAngka(pakanHarianGram, 0)} gram`;
+            document.getElementById('outPakanPerTebarKg').textContent = formatAngka(pakanPerTebarKg, 2);
+            document.getElementById('outPakanPerTebarGram').textContent = `${formatAngka(pakanPerTebarGram, 0)} gram`;
+            document.getElementById('outLabelFrek').textContent = `${frekuensi}x sehari`;
+
+            return { biomassaKg, pakanHarianKg, pakanHarianGram, pakanPerTebarKg, pakanPerTebarGram, jumlah, abw, fr, frekuensi };
+        }
+
+        function resetPakanForm() {
+            document.getElementById('pakanKolam').value = 'Petak A1';
+            document.getElementById('pakanKomoditas').value = 'Bandeng';
+            document.getElementById('pakanJumlah').value = '5000';
+            document.getElementById('pakanABW').value = '50';
+            document.getElementById('pakanFrekuensi').value = '3';
+            onKomoditasChange();
+            showToast('Form pakan berhasil direset.', 'info');
+        }
+
+        // Kalkulasi Tab 2: FCR & SR
+        function hitungFCR() {
+            const tebar = parseFloat(document.getElementById('fcrTebar').value) || 0;
+            const panenEkor = parseFloat(document.getElementById('fcrPanenEkor').value) || 0;
+            const bobotPanen = parseFloat(document.getElementById('fcrBobotPanen').value) || 0;
+            const totalPakan = parseFloat(document.getElementById('fcrTotalPakan').value) || 0;
+
+            const sr = tebar > 0 ? Math.min((panenEkor / tebar) * 100, 100) : 0;
+            const fcr = bobotPanen > 0 ? totalPakan / bobotPanen : 0;
+            const mortalitas = Math.max(0, 100 - sr);
+            const matiEkor = Math.max(0, tebar - panenEkor);
+
+            document.getElementById('outFCR').textContent = formatAngka(fcr, 2);
+            document.getElementById('outSR').textContent = formatAngka(sr, 1);
+            document.getElementById('outMati').textContent = formatAngka(matiEkor, 0);
+
+            // Badge & Color FCR
+            const badgeFCR = document.getElementById('badgeFCR');
+            const descFCR = document.getElementById('descFCR');
+            if (bobotPanen <= 0) {
+                badgeFCR.textContent = 'Menunggu Data';
+                badgeFCR.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+                descFCR.textContent = 'Masukkan total bobot panen dan pakan untuk melihat evaluasi.';
+            } else if (fcr <= 1.3) {
+                badgeFCR.textContent = 'Sangat Efisien';
+                badgeFCR.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                descFCR.innerHTML = `Setiap <strong>${formatAngka(fcr, 2)} kg</strong> pakan menghasilkan <strong>1 kg</strong> bobot panen. Konversi pakan sangat efisien!`;
+            } else if (fcr <= 1.6) {
+                badgeFCR.textContent = 'Baik / Cukup';
+                badgeFCR.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+                descFCR.innerHTML = `Setiap <strong>${formatAngka(fcr, 2)} kg</strong> pakan menghasilkan <strong>1 kg</strong> bobot panen. Masih cukup baik, namun bisa dioptimalkan lagi.`;
+            } else {
+                badgeFCR.textContent = 'Perlu Evaluasi';
+                badgeFCR.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                descFCR.innerHTML = `Setiap <strong>${formatAngka(fcr, 2)} kg</strong> pakan menghasilkan <strong>1 kg</strong> bobot panen. Perlu evaluasi dosis pakan dan kualitas air.`;
+            }
+
+            // Badge & Progress Bar SR
+            const badgeSR = document.getElementById('badgeSR');
+            const barSR = document.getElementById('barSR');
+            const descSR = document.getElementById('descSR');
+            barSR.style.width = `${Math.max(0, Math.min(sr, 100))}%`;
+
+            if (tebar <= 0) {
+                badgeSR.textContent = 'Menunggu Data';
+                badgeSR.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200';
+                barSR.className = 'h-full bg-slate-300 rounded-full transition-all duration-300';
+                descSR.textContent = 'Masukkan jumlah tebar awal dan jumlah panen.';
+            } else if (sr >= 80) {
+                badgeSR.textContent = 'Baik';
+                badgeSR.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                barSR.className = 'h-full bg-emerald-500 rounded-full transition-all duration-300';
+                descSR.innerHTML = `Tingkat kematian (mortalitas) sekitar <strong>${formatAngka(mortalitas, 1)}%</strong> (<strong>${formatAngka(matiEkor, 0)}</strong> ekor).`;
+            } else if (sr >= 60) {
+                badgeSR.textContent = 'Cukup';
+                badgeSR.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200';
+                barSR.className = 'h-full bg-amber-500 rounded-full transition-all duration-300';
+                descSR.innerHTML = `Tingkat kematian (mortalitas) sekitar <strong>${formatAngka(mortalitas, 1)}%</strong> (<strong>${formatAngka(matiEkor, 0)}</strong> ekor).`;
+            } else {
+                badgeSR.textContent = 'Rendah';
+                badgeSR.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-200';
+                barSR.className = 'h-full bg-rose-500 rounded-full transition-all duration-300';
+                descSR.innerHTML = `Mortalitas tinggi: <strong>${formatAngka(mortalitas, 1)}%</strong> (<strong>${formatAngka(matiEkor, 0)}</strong> ekor). Cek kesehatan ikan & kualitas air.`;
+            }
+
+            return { tebar, panenEkor, bobotPanen, totalPakan, sr, fcr, statusFCR: badgeFCR.textContent, statusSR: badgeSR.textContent };
+        }
+
+        function resetFCRForm() {
+            document.getElementById('fcrKolam').value = 'Petak A1';
+            document.getElementById('fcrKomoditas').value = 'Bandeng';
+            document.getElementById('fcrTebar').value = '10000';
+            document.getElementById('fcrPanenEkor').value = '8500';
+            document.getElementById('fcrBobotPanen').value = '1200';
+            document.getElementById('fcrTotalPakan').value = '1500';
+            hitungFCR();
+            showToast('Form evaluasi panen berhasil direset.', 'info');
+        }
+
+        // LocalStorage Helpers
+        function getRiwayat() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                return [];
+            }
+        }
+
+        function saveRiwayat(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+                updateHistoryBadge();
+            } catch (e) {
+                showToast('Gagal menyimpan ke penyimpanan browser.', 'error');
+            }
+        }
+
+        function updateHistoryBadge() {
+            const list = getRiwayat();
+            document.getElementById('historyBadge').textContent = list.length;
+        }
+
+        function getWaktuSekarang() {
+            const now = new Date();
+            return now.toLocaleString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+        }
+
+        // Simpan Pakan ke Riwayat
+        function simpanPakanKeRiwayat() {
+            const res = hitungPakan();
+            if (res.jumlah <= 0 || res.abw <= 0) {
+                showToast('Pastikan jumlah ikan dan berat rata-rata (ABW) lebih dari 0.', 'error');
+                return;
+            }
+            const kolam = document.getElementById('pakanKolam').value.trim() || 'Petak A1';
+            const komoditas = document.getElementById('pakanKomoditas').value;
+
+            const item = {
+                id: Date.now(),
+                waktu: getWaktuSekarang(),
+                jenis: 'Pakan',
+                kolam,
+                komoditas,
+                ringkasan: `Biomassa: ${formatAngka(res.biomassaKg, 2)} kg | Pakan: ${formatAngka(res.pakanHarianKg, 2)} kg/hr (${formatAngka(res.pakanPerTebarKg, 2)} kg × ${res.frekuensi}x)`,
+                detail: `Populasi ${formatAngka(res.jumlah, 0)} ekor, ABW ${formatAngka(res.abw, 1)} g, FR ${formatAngka(res.fr, 1)}%`
+            };
+
+            const list = getRiwayat();
+            list.unshift(item);
+            saveRiwayat(list);
+            showToast(`Data pakan "${kolam}" berhasil disimpan!`, 'success');
+        }
+
+        // Simpan FCR ke Riwayat
+        function simpanFCRKeRiwayat() {
+            const res = hitungFCR();
+            if (res.tebar <= 0 || res.bobotPanen <= 0) {
+                showToast('Pastikan jumlah tebar awal dan total bobot panen lebih dari 0.', 'error');
+                return;
+            }
+            const kolam = document.getElementById('fcrKolam').value.trim() || 'Petak A1';
+            const komoditas = document.getElementById('fcrKomoditas').value;
+
+            const item = {
+                id: Date.now(),
+                waktu: getWaktuSekarang(),
+                jenis: 'FCR',
+                kolam,
+                komoditas,
+                ringkasan: `FCR: ${formatAngka(res.fcr, 2)} (${res.statusFCR}) | SR: ${formatAngka(res.sr, 1)}% (${res.statusSR})`,
+                detail: `Tebar ${formatAngka(res.tebar, 0)} → Panen ${formatAngka(res.panenEkor, 0)} ekor, Bobot ${formatAngka(res.bobotPanen, 0)} kg, Pakan ${formatAngka(res.totalPakan, 0)} kg`
+            };
+
+            const list = getRiwayat();
+            list.unshift(item);
+            saveRiwayat(list);
+            showToast(`Evaluasi FCR "${kolam}" berhasil disimpan!`, 'success');
+        }
+
+        // Filter Riwayat
+        function setFilter(filter) {
+            currentFilter = filter;
+            ['Semua', 'Pakan', 'FCR'].forEach(f => {
+                const btn = document.getElementById(`filter-${f}`);
+                if (f === filter) {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-marine-700 shadow-sm transition';
+                } else {
+                    btn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+                }
+            });
+            renderRiwayat();
+        }
+
+        // Render Tabel Riwayat
+        function renderRiwayat() {
+            const tbody = document.getElementById('historyTableBody');
+            const emptyState = document.getElementById('emptyHistoryState');
+            const list = getRiwayat();
+            const filtered = currentFilter === 'Semua' ? list : list.filter(i => i.jenis === currentFilter);
+
+            tbody.innerHTML = '';
+
+            if (filtered.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.forEach(item => {
+                const badgeClass = item.jenis === 'Pakan'
+                    ? 'bg-teal-50 text-teal-700 border-teal-200'
+                    : 'bg-sky-50 text-sky-700 border-sky-200';
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/80 transition';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 sm:px-6 text-xs text-slate-500 whitespace-nowrap align-top">
+                        ${item.waktu}
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap align-top">
+                        <span class="inline-flex px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${badgeClass}">
+                            ${item.jenis}
+                        </span>
+                    </td>
+                    <td class="py-3.5 px-4 whitespace-nowrap align-top">
+                        <div class="font-semibold text-slate-800 text-xs sm:text-sm">${escapeHtml(item.kolam)}</div>
+                        <div class="text-xs text-slate-500">${escapeHtml(item.komoditas)}</div>
+                    </td>
+                    <td class="py-3.5 px-4 align-top min-w-[240px]">
+                        <div class="text-xs sm:text-sm font-semibold text-slate-800">${escapeHtml(item.ringkasan)}</div>
+                        <div class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(item.detail || '')}</div>
+                    </td>
+                    <td class="py-3.5 px-4 sm:px-6 text-right whitespace-nowrap align-top">
+                        <button type="button" onclick="hapusSatuRiwayat(${item.id})" title="Hapus baris ini"
+                            class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                            </svg>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[s]));
+        }
+
+        function hapusSatuRiwayat(id) {
+            const list = getRiwayat().filter(item => item.id !== id);
+            saveRiwayat(list);
+            renderRiwayat();
+            showToast('Baris riwayat dihapus.', 'info');
+        }
+
+        // Modal Hapus Semua
+        function bukaModalHapusSemua() {
+            if (getRiwayat().length === 0) {
+                showToast('Tidak ada data untuk dihapus.', 'info');
+                return;
+            }
+            const modal = document.getElementById('modalHapusSemua');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function tutupModalHapusSemua() {
+            const modal = document.getElementById('modalHapusSemua');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function konfirmasiHapusSemua() {
+            saveRiwayat([]);
+            renderRiwayat();
+            tutupModalHapusSemua();
+            showToast('Semua riwayat berhasil dihapus.', 'success');
+        }
+
+        // Export CSV
+        function exportCSV() {
+            const list = getRiwayat();
+            if (list.length === 0) {
+                showToast('Belum ada riwayat untuk diekspor.', 'error');
+                return;
+            }
+
+            const headers = ['Waktu', 'Jenis', 'Kolam', 'Komoditas', 'Ringkasan Hasil', 'Detail'];
+            const rows = list.map(i => [
+                `"${(i.waktu || '').replace(/"/g, '""')}"`,
+                `"${(i.jenis || '').replace(/"/g, '""')}"`,
+                `"${(i.kolam || '').replace(/"/g, '""')}"`,
+                `"${(i.komoditas || '').replace(/"/g, '""')}"`,
+                `"${(i.ringkasan || '').replace(/"/g, '""')}"`,
+                `"${(i.detail || '').replace(/"/g, '""')}"`
+            ].join(','));
+
+            // Add UTF-8 BOM so Excel opens Indonesian characters properly
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `riwayat_pakan_fcr_tambak_${new Date().toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('File CSV berhasil diunduh!', 'success');
+        }
+
+        // Toast Notification
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            let colors = 'bg-marine-800 text-white border-marine-700';
+            if (type === 'error') colors = 'bg-rose-600 text-white border-rose-500';
+            if (type === 'info') colors = 'bg-slate-800 text-white border-slate-700';
+
+            toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-xs sm:text-sm font-medium flex items-center gap-2.5 animate-fade-in ${colors}`;
+            toast.innerHTML = `<span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(8px)';
+                toast.style.transition = 'all 0.25s ease';
+                setTimeout(() => toast.remove(), 250);
+            }, 3000);
+        }
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', () => {
+            hitungPakan();
+            hitungFCR();
+            updateHistoryBadge();
+        });
+    </script>
+</body>
+</html>
